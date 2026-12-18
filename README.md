@@ -143,7 +143,6 @@ Tests ran on the S26 Ultra (One UI 9.5), both with touches injected from a compu
 - **The keyboard delay when Finder opens** comes from One UI itself, not SplitSwipe (verified with the script stopped). Lowering animation scales to 0.5x in Developer options helps.
 - Without root, the script can't survive a reboot or debugging being turned off. See [Why it can't survive everything](#why-it-cant-survive-everything).
 - The script writes a log to `/data/local/tmp/splitswipe.log`.
-- The app UI and the script comments are currently in Polish.
 
 ### Using the script manually (without the app)
 ```bash

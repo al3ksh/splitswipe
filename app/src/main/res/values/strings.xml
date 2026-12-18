@@ -1,47 +1,47 @@
 <resources>
     <string name="app_name">SplitSwipe</string>
     <string name="tile_label">SplitSwipe</string>
-    <string name="subtitle_engine">Shizuku • gest na ekranie głównym</string>
+    <string name="subtitle_engine">Shizuku • home screen gesture</string>
 
-    <string name="status_checking">Sprawdzanie…</string>
-    <string name="status_working">Przetwarzanie…</string>
-    <string name="status_running">Działa</string>
-    <string name="status_stopped">Zatrzymany</string>
-    <string name="status_no_shizuku">Brak Shizuku</string>
-    <string name="status_no_permission">Brak uprawnienia</string>
+    <string name="status_checking">Checking…</string>
+    <string name="status_working">Working…</string>
+    <string name="status_running">Running</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_no_shizuku">Shizuku not running</string>
+    <string name="status_no_permission">No permission</string>
 
-    <string name="status_detail_pid">Aktywny w tle • PID %1$d</string>
-    <string name="status_detail_running">Skrypt nasłuchuje gestów na ekranie głównym</string>
-    <string name="status_detail_stopped">Skrypt nie działa</string>
-    <string name="status_detail_no_permission">Przyznaj dostęp Shizuku, aby sterować skryptem</string>
-    <string name="status_detail_no_shizuku">Uruchom usługę Shizuku, a następnie odśwież status</string>
-    <string name="status_detail_wait">Łączenie z Shizuku…</string>
+    <string name="status_detail_pid">Active in background • PID %1$d</string>
+    <string name="status_detail_running">The script is listening for home screen gestures</string>
+    <string name="status_detail_stopped">The script is not running</string>
+    <string name="status_detail_no_permission">Grant Shizuku access to control the script</string>
+    <string name="status_detail_no_shizuku">Start the Shizuku service, then refresh the status</string>
+    <string name="status_detail_wait">Connecting to Shizuku…</string>
 
-    <string name="tile_sub_running">Działa</string>
-    <string name="tile_sub_stopped">Wyłączony</string>
-    <string name="tile_sub_no_permission">Brak zgody</string>
-    <string name="tile_sub_no_shizuku">Brak Shizuku</string>
-    <string name="tile_sub_working">Chwila…</string>
+    <string name="tile_sub_running">On</string>
+    <string name="tile_sub_stopped">Off</string>
+    <string name="tile_sub_no_permission">No permission</string>
+    <string name="tile_sub_no_shizuku">No Shizuku</string>
+    <string name="tile_sub_working">Wait…</string>
 
-    <string name="btn_start">Uruchom</string>
-    <string name="btn_stop">Zatrzymaj</string>
-    <string name="btn_permission">Przyznaj uprawnienie Shizuku</string>
-    <string name="btn_open_shizuku">Otwórz Shizuku</string>
-    <string name="btn_refresh_desc">Odśwież status</string>
+    <string name="btn_start">Start</string>
+    <string name="btn_stop">Stop</string>
+    <string name="btn_permission">Grant Shizuku permission</string>
+    <string name="btn_open_shizuku">Open Shizuku</string>
+    <string name="btn_refresh_desc">Refresh status</string>
 
-    <string name="split_title">Strefa aktywacji</string>
-    <string name="split_top_caption">GÓRA • PANEL</string>
-    <string name="split_bottom_caption">DÓŁ • FINDER</string>
+    <string name="split_title">Gesture zones</string>
+    <string name="split_top_caption">TOP • PANEL</string>
+    <string name="split_bottom_caption">BOTTOM • FINDER</string>
     <string name="split_percent_fmt">%1$d%%</string>
-    <string name="split_hint">Zmiana przeładowuje aktywny skrypt automatycznie.</string>
+    <string name="split_hint">Changes reload the running script automatically.</string>
     <string name="btn_reset_split">Reset 70/30</string>
 
-    <string name="autostart_title">Uruchamiaj automatycznie</string>
-    <string name="autostart_desc">Startuje skrypt po uruchomieniu telefonu, gdy Shizuku będzie gotowe.</string>
+    <string name="autostart_title">Auto start</string>
+    <string name="autostart_desc">Starts the script after the phone boots, as soon as Shizuku is ready.</string>
 
-    <string name="error_shizuku_old">Zbyt stara wersja Shizuku (wymagane v11+).</string>
-    <string name="error_service_bind">Nie udało się połączyć z usługą Shizuku.</string>
-    <string name="error_install_script">Nie udało się zapisać skryptu w /data/local/tmp/splitswipe.sh.</string>
-    <string name="error_start_script">Skrypt nie uruchomił się poprawnie (sprawdź /data/local/tmp/splitswipe.err).</string>
-    <string name="error_stop_script">Nie udało się zatrzymać skryptu.</string>
+    <string name="error_shizuku_old">Shizuku version too old (v11+ required).</string>
+    <string name="error_service_bind">Could not connect to the Shizuku service.</string>
+    <string name="error_install_script">Could not write the script to /data/local/tmp/splitswipe.sh.</string>
+    <string name="error_start_script">The script failed to start (check /data/local/tmp/splitswipe.err).</string>
+    <string name="error_stop_script">Could not stop the script.</string>
 </resources>
