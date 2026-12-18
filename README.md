@@ -1,150 +1,149 @@
 # SplitSwipe
 
-> iPhone-style split swipe for the Samsung One UI home screen: swipe down from the **top 70%** opens notifications, from the **bottom 30%** opens Finder. No root. Runs through Shizuku / ADB.
+iPhone-style split swipe for the Samsung One UI home screen:
 
-Gest „jak w iPhonie” na ekranie głównym Samsunga:
-
-| Gdzie zaczynasz swipe w dół | Co się otwiera |
+| Where your downward swipe starts | What opens |
 |---|---|
-| górne **70%** ekranu | panel powiadomień |
-| dolne **30%** ekranu | Finder (natywnie, przez Good Lock → Home Up) |
+| top **70%** of the screen | notification panel |
+| bottom **30%** of the screen | Finder (native, via Good Lock → Home Up) |
 
-Granicę (domyślnie 70/30) zmieniasz suwakiem w aplikacji. Całość działa **bez roota**.
-
----
-
-## Spis treści
-1. [Jak to działa (i dlaczego tak)](#jak-to-działa-i-dlaczego-tak)
-2. [Wymagania](#wymagania)
-3. [Instalacja krok po kroku](#instalacja-krok-po-kroku)
-4. [Codzienne używanie](#codzienne-używanie)
-5. [Co zostało sprawdzone](#co-zostało-sprawdzone)
-6. [Ograniczenia i znane problemy](#ograniczenia-i-znane-problemy)
-7. [Struktura repo](#struktura-repo)
+The split (70/30 by default) is adjustable with a slider in the app. **No root required.**
 
 ---
 
-## Jak to działa (i dlaczego tak)
-
-### Problem
-One UI pozwala ustawić swipe w dół na ekranie głównym albo na **panel powiadomień**, albo na **Finder**, ale nie na jedno i drugie zależnie od miejsca. Launcher nie ma takiej opcji, a zwykła aplikacja nie może przechwytywać dotyku na ekranie głównym.
-
-### Rozwiązanie
-W launcherze zostaje ustawiony **Finder** (Home Up → Finder access). Skrypt `splitswipe.sh`, uruchomiony z uprawnieniami ADB (`shell`), robi resztę:
-
-1. **Czyta surowy dotyk** z ekranu (`getevent` na `/dev/input/event8`). Tylko czyta, niczego nie blokuje.
-2. **Gdy palec startuje w górnej części ekranu i zjedzie ~14 px w dół** (szybko, bardziej w dół niż w bok), skrypt uznaje, że chodzi o powiadomienia.
-3. **Anuluje gest dla launchera.** Przez wirtualne urządzenie dotykowe (`uinput`) przykłada w tym samym miejscu „dłoń” (`MT_TOOL_PALM`). System traktuje to jak nowe urządzenie i wysyła launcherowi `ACTION_CANCEL`, **zanim** ten zacznie animację Findera.
-4. **Otwiera panel**: `cmd statusbar expand-notifications`.
-5. Swipe z dolnej części nie jest ruszany, więc launcher otwiera Finder jak zwykle.
-
-### Skąd skrypt wie, że jesteś na ekranie głównym
-Bez tego panel otwierałby się w każdej aplikacji. Skrypt śledzi więc dwie rzeczy:
-- **fokus okna** (logcat `input_focus`): launcher, panel powiadomień czy coś innego;
-- **stan widoku launchera** (`dumpsys activity com.sec.android.app.launcher`): czy widoczny jest ekran główny, a nie szuflada aplikacji czy Finder.
-
-Stan jest odświeżany seriami po każdym podniesieniu palca i zmianie fokusu, a nie ciągle w pętli. Dzięki temu w spoczynku skrypt praktycznie nie zużywa CPU. Ekran główny liczy się już w trakcie animacji powrotu (np. zamykanie Findera), więc szybki swipe tuż po zamknięciu czegoś też działa.
-
-### Po co aplikacja i Shizuku
-Skrypt musi działać jako użytkownik `shell`, bo tylko on ma dostęp do `getevent`, `uinput`, `dumpsys` i `cmd statusbar`. Bez roota da się to uzyskać tylko przez ADB. [Shizuku](https://shizuku.rikka.app/) uruchamia na telefonie serwer z uprawnieniami ADB, a aplikacja SplitSwipe przez niego:
-- kopiuje skrypt (z assetów APK) do `/data/local/tmp/splitswipe.sh` i ustawia w nim granicę z suwaka;
-- uruchamia go jako odłączony proces (`setsid`), więc żyje dalej po zamknięciu aplikacji;
-- zatrzymuje go (`splitswipe.sh stop`);
-- pokazuje stan na **kafelku w szybkich ustawieniach**;
-- sama wznawia skrypt, gdy Shizuku znów jest dostępne (po restarcie telefonu, po restarcie Shizuku), jeśli włączone jest „Uruchamiaj automatycznie”. Pilnuje tego m.in. okresowy JobService (watchdog).
-
-### Dlaczego nie da się „na zawsze”
-Procesy uruchomione przez ADB (także Shizuku i ten skrypt) siedzą w grupie procesów usługi `adbd`. Gdy `adbd` się zatrzymuje (wyłączenie debugowania, restart telefonu), system zabija je wszystkie. Bez roota nie da się ich z tej grupy wyjąć. Dlatego po restarcie telefonu trzeba ponownie uruchomić Shizuku (patrz niżej).
+## Contents
+1. [How it works (and why)](#how-it-works-and-why)
+2. [Requirements](#requirements)
+3. [Setup, step by step](#setup-step-by-step)
+4. [Day-to-day use](#day-to-day-use)
+5. [What has been tested](#what-has-been-tested)
+6. [Limitations and known issues](#limitations-and-known-issues)
+7. [Repository layout](#repository-layout)
 
 ---
 
-## Wymagania
-- Samsung z One UI. Testowane na **Galaxy S26 Ultra (SM-S948B), Android 17, One UI 9.5**. Inne modele: patrz [Ograniczenia](#ograniczenia-i-znane-problemy).
-- **Good Lock → Home Up** z włączonym **Finder access** (swipe w dół na ekranie głównym = Finder).
-- [Shizuku](https://shizuku.rikka.app/) (testowane 13.6.0).
-- Włączone **Opcje programisty** i **Debugowanie USB**.
-- Do zbudowania: JDK 17+ i Android SDK (np. z Android Studio).
+## How it works (and why)
+
+### The problem
+One UI lets the home-screen swipe-down open **either** the notification panel **or** Finder, but not both depending on where you swipe. The launcher has no such option, and a normal app cannot intercept touches on the home screen.
+
+### The solution
+The launcher is set to **Finder** (Home Up → Finder access). The `splitswipe.sh` script, running with ADB (`shell`) privileges, does the rest:
+
+1. **Reads raw touch input** from the touchscreen (`getevent` on `/dev/input/event8`). It only reads; it never blocks input.
+2. **When a finger starts in the top area and moves ~14 px down** (fast, more down than sideways), the script decides it is a notifications swipe.
+3. **Cancels the gesture for the launcher.** Through a virtual touch device (`uinput`) it places a "palm" touch (`MT_TOOL_PALM`) at the same spot. The system treats it as a new device and sends the launcher `ACTION_CANCEL` **before** the launcher starts its Finder animation.
+4. **Opens the panel** with `cmd statusbar expand-notifications`.
+5. Swipes from the bottom area are left alone, so the launcher opens Finder as usual.
+
+### How the script knows you are on the home screen
+Without this, the panel would open inside every app. The script tracks two things:
+- **window focus** (logcat `input_focus`): launcher, notification shade, or something else;
+- **launcher view state** (`dumpsys activity com.sec.android.app.launcher`): whether the home screen is visible, as opposed to the app drawer or Finder.
+
+The state is refreshed in short bursts after each finger lift and each focus change, not in a constant loop, so the script uses practically no CPU while idle. The home screen already counts as visible during the "return" animation (for example, when Finder is closing), so a quick swipe right after closing something still works.
+
+### Why an app and Shizuku
+The script has to run as the `shell` user, because only that user can use `getevent`, `uinput`, `dumpsys` and `cmd statusbar`. Without root, the only way to get it is ADB. [Shizuku](https://shizuku.rikka.app/) runs a server with ADB privileges on the phone, and SplitSwipe uses it to:
+- copy the script (bundled in the APK assets) to `/data/local/tmp/splitswipe.sh`, applying the split from the slider;
+- start it as a detached process (`setsid`), so it keeps running after the app is closed;
+- stop it (`splitswipe.sh stop`);
+- show its state on a **Quick Settings tile**;
+- restart the script automatically when Shizuku becomes available again (after a phone reboot or a Shizuku restart), if **Auto start** is enabled. A periodic JobService (watchdog) helps with this.
+
+### Why it can't survive everything
+Processes started over ADB (including Shizuku and this script) live in the `adbd` service's process group. When `adbd` stops (debugging disabled, phone rebooted), the system kills all of them. Without root there is no way to move them out of that group. That is why Shizuku has to be started again after a reboot (see below).
 
 ---
 
-## Instalacja krok po kroku
+## Requirements
+- A Samsung phone with One UI. Tested on a **Galaxy S26 Ultra (SM-S948B), Android 17, One UI 9.5**. For other models, see [Limitations](#limitations-and-known-issues).
+- **Good Lock → Home Up** with **Finder access** enabled (home-screen swipe down = Finder).
+- [Shizuku](https://shizuku.rikka.app/) (tested with 13.6.0).
+- **Developer options** and **USB debugging** enabled.
+- To build: JDK 17+ and the Android SDK (for example from Android Studio).
 
-### 1. Zbuduj i zainstaluj aplikację
+---
+
+## Setup, step by step
+
+### 1. Build and install the app
 ```bash
 git clone https://github.com/al3ksh/splitswipe.git
 cd splitswipe
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
-(Albo otwórz projekt w Android Studio i kliknij Run.)
+Or open the project in Android Studio and click Run.
 
-### 2. Ustaw launcher
-Good Lock → Home Up → **Finder access**: włączone. Swipe w dół z ekranu głównego ma teraz otwierać Finder. Panel powiadomień dołoży SplitSwipe.
+### 2. Configure the launcher
+Good Lock → Home Up → **Finder access**: on. Swiping down on the home screen should now open Finder. SplitSwipe adds the notification panel on top of that.
 
-### 3. Uruchom Shizuku
-Jedna z dwóch dróg:
-- **Z komputera (najprościej za pierwszym razem):** podłącz telefon kablem i uruchom komendę pokazaną w aplikacji Shizuku (sekcja „Start via adb”).
-- **Bez komputera:** Shizuku → *Start via Wireless debugging* → **Pairing**. Potem Opcje programisty → Debugowanie bezprzewodowe → *Paruj urządzenie za pomocą kodu* i wpisz kod w powiadomieniu Shizuku. Na koniec w Shizuku kliknij **Start**. Parowanie robisz tylko raz.
+### 3. Start Shizuku
+Use one of two ways:
+- **From a computer (easiest the first time):** connect the phone by USB and run the command shown in the Shizuku app ("Start via adb").
+- **Without a computer:** in Shizuku, open *Start via Wireless debugging* → **Pairing**. Then go to Developer options → Wireless debugging → *Pair device with pairing code* and enter the code in the Shizuku notification. Finally, tap **Start** in Shizuku. You only pair once.
 
-### 4. Skonfiguruj SplitSwipe
-1. Otwórz aplikację SplitSwipe i nadaj uprawnienie Shizuku (okno z pytaniem).
-2. Kliknij **Start**: status zmieni się na „działa”.
-3. Włącz **Uruchamiaj automatycznie**.
-4. Opcjonalnie: ustaw suwakiem granicę (domyślnie 70/30).
-5. Dodaj kafelek **SplitSwipe** do szybkich ustawień (edycja kafelków).
+### 4. Configure SplitSwipe
+1. Open SplitSwipe and grant the Shizuku permission when asked.
+2. Tap **Start**. The status changes to running.
+3. Enable **Auto start**.
+4. Optional: adjust the split with the slider (70/30 by default).
+5. Add the **SplitSwipe** tile to Quick Settings (edit tiles).
 
 ---
 
-## Codzienne używanie
+## Day-to-day use
 
-| Sytuacja | Co robisz |
+| Situation | What to do |
 |---|---|
-| Normalne używanie | Nic. Działa w tle. |
-| Odpięcie kabla od komputera | Nic, działa dalej (sprawdzone). |
-| Chcesz włączyć / wyłączyć gest | Kafelek SplitSwipe |
-| Restart telefonu | Włącz *Debugowanie bezprzewodowe* → w Shizuku **Start** → (możesz je znowu wyłączyć). SplitSwipe sam wznowi skrypt. |
-| Gest przestał działać | Otwórz Shizuku. Jeśli nie działa, kliknij **Start**. Potem otwórz SplitSwipe albo kliknij kafelek. |
+| Normal use | Nothing. It runs in the background. |
+| Unplugging the USB cable | Nothing. It keeps working (tested). |
+| Turning the gesture on or off | SplitSwipe tile |
+| After a phone reboot | Turn on *Wireless debugging*, tap **Start** in Shizuku, then turn it off again if you like. SplitSwipe restarts the script by itself. |
+| The gesture stopped working | Open Shizuku. If it isn't running, tap **Start**. Then open SplitSwipe or tap the tile. |
 
-**Debugowanie bezprzewodowe** potrzebne jest tylko do *uruchomienia* Shizuku. Gdy Shizuku i skrypt już działają, można je wyłączyć i wszystko chodzi dalej (sprawdzone). Trzymane włączone sprawia, że telefon raz w każdej nowej sieci Wi-Fi pyta o zgodę. Za to wtedy opcja Shizuku *Start on boot* może uruchomić Shizuku sama po restarcie.
+**Wireless debugging** is only needed to *start* Shizuku. Once Shizuku and the script are running, you can turn it off and everything keeps working (tested). If you keep it on, the phone asks once on every new Wi-Fi network, but Shizuku's *Start on boot* option can then start Shizuku by itself after a reboot.
 
-**Nie wyłączaj** Opcji programisty ani Debugowania USB, bo wszystko się zatrzyma.
-
----
-
-## Co zostało sprawdzone
-
-Testy robione na S26 Ultra (One UI 9.5) przez wstrzykiwanie dotyku z komputera (wirtualny ekran przez `uinput`) oraz ręcznie palcem.
-
-**Gest**
-- ✅ Swipe z górnej części → tylko panel powiadomień, bez mignięcia Findera (wiele rund, także zaraz po zamknięciu Findera i panelu).
-- ✅ Swipe z dolnej części → tylko Finder, panel się nie otwiera.
-- ✅ Granica 70/30: starty na 1300 / 1580 / 1620 px → panel, na 1660 / 1750 / 1840 px → Finder (6/6).
-- ✅ Swipe po skosie kciukiem (w lewo i w prawo w dół) → panel (4/4).
-- ✅ Ruch najpierw w bok, potem w dół (przewijanie stron ekranu głównego) → zostaje dla launchera, bez panelu (2/2).
-- ✅ Swipe w aplikacjach, w szufladzie aplikacji i na ekranie blokady → skrypt nie ingeruje.
-- ✅ Swipe zaraz po zamknięciu Findera albo szuflady (<50 ms) → poprawnie rozpoznany.
-
-**Aplikacja**
-- ✅ Start i Stop z aplikacji oraz z kafelka; kafelek pokazuje właściwy stan.
-- ✅ Wznowienie skryptu po restarcie Shizuku (po poprawce: wcześniej aplikacja nie zauważała ponownego startu Shizuku).
-- ✅ Działa po odpięciu kabla od komputera.
-- ✅ Działa po wyłączeniu debugowania bezprzewodowego.
-- ⚠️ Autostart po pełnym restarcie telefonu: logika jest, ale zależy od tego, czy Shizuku wystartuje samo (*Start on boot* + Wi-Fi + włączone debugowanie bezprzewodowe). Nie było testowane end-to-end.
-
-**Zużycie zasobów** (zmierzone, w spoczynku)
-- CPU: ok. 1 tick (10 ms) na 30 s, czyli praktycznie zero. Pomiary stanu launchera idą tylko po dotyku.
-- RAM: skrypt + `getevent` ok. 10 MB; proces `uinput` ok. 40 MB; `shizuku_server` ok. 45 MB. Aplikacja nie trzyma usługi w tle ani wakelocków.
+**Do not turn off** Developer options or USB debugging, or everything stops.
 
 ---
 
-## Ograniczenia i znane problemy
-- **Urządzenie dotykowe jest wpisane na sztywno**: `/dev/input/event8`, zakres 0..4095. Na innym modelu sprawdź właściwe urządzenie (`adb shell getevent -lp`) i popraw `DEV`, `XMAX` i `YMAX` w `app/src/main/assets/splitswipe.sh`.
-- Rozpoznawanie stanu launchera opiera się na wyjściu `dumpsys` launchera Samsunga (`com.sec.android.app.launcher`). Aktualizacja One UI może to zmienić.
-- **Opóźnienie klawiatury w Finderze** pochodzi z samego One UI, a nie ze SplitSwipe (sprawdzone z wyłączonym skryptem). Pomaga zmniejszenie skali animacji do 0.5x w Opcjach programisty.
-- Bez roota skrypt nie przeżyje restartu telefonu ani wyłączenia debugowania. Patrz [Dlaczego nie da się „na zawsze”](#dlaczego-nie-da-się-na-zawsze).
-- Skrypt zapisuje log w `/data/local/tmp/splitswipe.log`.
+## What has been tested
 
-### Ręczne użycie skryptu (bez aplikacji)
+Tests ran on the S26 Ultra (One UI 9.5), both with touches injected from a computer (a virtual touchscreen through `uinput`) and by hand.
+
+**Gesture**
+- ✅ Swipe from the top area → only the notification panel, no Finder flicker. Tested over many rounds, including right after closing Finder and the panel.
+- ✅ Swipe from the bottom area → only Finder; the panel doesn't open.
+- ✅ 70/30 boundary: starts at 1300, 1580 and 1620 px → panel; at 1660, 1750 and 1840 px → Finder (6/6).
+- ✅ Diagonal thumb swipes (down-left and down-right) → panel (4/4).
+- ✅ Sideways first, then down (home-screen page scrolling) → left to the launcher, no panel (2/2).
+- ✅ Swipes inside apps, in the app drawer and on the lock screen → the script doesn't interfere.
+- ✅ Swipe right after closing Finder or the app drawer (<50 ms) → recognized correctly.
+
+**App**
+- ✅ Start and Stop from the app and from the tile; the tile shows the correct state.
+- ✅ Script restarts after a Shizuku restart. This needed a fix: earlier versions didn't notice that Shizuku had started again.
+- ✅ Keeps working after unplugging the USB cable.
+- ✅ Keeps working after turning off wireless debugging.
+- ⚠️ Auto start after a full phone reboot: the logic is in place, but it depends on Shizuku starting by itself (*Start on boot* + Wi-Fi + wireless debugging on). Not tested end to end.
+
+**Resource usage** (measured while idle)
+- CPU: about 1 tick (10 ms) per 30 s, practically zero. Launcher state is only polled after touches.
+- RAM: script + `getevent` about 10 MB; the `uinput` process about 40 MB; `shizuku_server` about 45 MB. The app runs no background service and holds no wakelocks.
+
+---
+
+## Limitations and known issues
+- **The touchscreen device is hard-coded**: `/dev/input/event8`, range 0..4095. On another model, find the right device (`adb shell getevent -lp`) and change `DEV`, `XMAX` and `YMAX` in `app/src/main/assets/splitswipe.sh`.
+- Home-screen detection relies on the `dumpsys` output of Samsung's launcher (`com.sec.android.app.launcher`). One UI updates may change it.
+- **The keyboard delay when Finder opens** comes from One UI itself, not SplitSwipe (verified with the script stopped). Lowering animation scales to 0.5x in Developer options helps.
+- Without root, the script can't survive a reboot or debugging being turned off. See [Why it can't survive everything](#why-it-cant-survive-everything).
+- The script writes a log to `/data/local/tmp/splitswipe.log`.
+- The app UI and the script comments are currently in Polish.
+
+### Using the script manually (without the app)
 ```bash
 adb push app/src/main/assets/splitswipe.sh /data/local/tmp/
 adb shell 'setsid sh /data/local/tmp/splitswipe.sh >/dev/null 2>/data/local/tmp/splitswipe.err </dev/null &'
@@ -153,17 +152,17 @@ adb shell sh /data/local/tmp/splitswipe.sh stop
 
 ---
 
-## Struktura repo
+## Repository layout
 ```
-app/src/main/assets/splitswipe.sh   skrypt gestu (logika, komentarze po polsku)
+app/src/main/assets/splitswipe.sh   gesture script (all the gesture logic)
 app/src/main/java/com/splitswipe/app/
-  MainActivity.kt                   ekran: status, Start/Stop, autostart, suwak granicy
-  SplitSwipeManager.kt              stan, Shizuku, autostart, watchdog
-  SplitSwipeUserService.kt          kod uruchamiany przez Shizuku jako shell (install/start/stop)
-  SplitSwipeTileService.kt          kafelek w szybkich ustawieniach
-  SplitSwipeWatchdogJobService.kt   okresowe sprawdzanie / wznawianie
-  BootReceiver.kt                   start po uruchomieniu telefonu
+  MainActivity.kt                   screen: status, Start/Stop, auto start, split slider
+  SplitSwipeManager.kt              state, Shizuku, auto start, watchdog
+  SplitSwipeUserService.kt          code run by Shizuku as shell (install/start/stop)
+  SplitSwipeTileService.kt          Quick Settings tile
+  SplitSwipeWatchdogJobService.kt   periodic check / restart
+  BootReceiver.kt                   start after boot
 ```
 
-## Licencja
+## License
 MIT
