@@ -11,6 +11,8 @@ The split (70/30 by default) is adjustable with a slider in the app. **No root r
 
 <p align="center"><img src="docs/how-it-works.svg" width="560" alt="How SplitSwipe works: swipe down in the top 70% opens notifications, in the bottom 30% opens Finder"></p>
 
+<p align="center"><img src="docs/app.png" width="280" alt="SplitSwipe app: status, Start/Stop, gesture zone slider, auto start"></p>
+
 ---
 
 ## Contents
