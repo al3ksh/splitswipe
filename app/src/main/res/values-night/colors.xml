@@ -1,0 +1,41 @@
+<resources>
+    <!-- AMOLED monochrome dark palette -->
+    <color name="surface_bg">#09090B</color>
+    <color name="surface_card">#141417</color>
+    <color name="surface_stroke">#26262B</color>
+    <color name="text_primary">#F4F4F5</color>
+    <color name="text_secondary">#9A9AA4</color>
+
+    <color name="accent_primary">#F4F4F5</color>
+    <color name="accent_on_primary">#09090B</color>
+    <color name="accent_tonal">#232329</color>
+    <color name="accent_on_tonal">#F4F4F5</color>
+    <color name="slider_track_inactive">#2A2A32</color>
+    <color name="switch_track_off">#27272E</color>
+    <color name="switch_thumb_off">#8E8E98</color>
+
+    <color name="status_running_bg">#0F1F18</color>
+    <color name="status_running_stroke">#1E4535</color>
+    <color name="status_running_fg">#6EE7B7</color>
+    <color name="status_running_dot">#34D399</color>
+
+    <color name="status_stopped_bg">#141417</color>
+    <color name="status_stopped_stroke">#26262B</color>
+    <color name="status_stopped_fg">#E4E4E7</color>
+    <color name="status_stopped_dot">#71717A</color>
+
+    <color name="status_warn_bg">#221B0E</color>
+    <color name="status_warn_stroke">#4A3918</color>
+    <color name="status_warn_fg">#FCD34D</color>
+    <color name="status_warn_dot">#FBBF24</color>
+
+    <color name="status_error_bg">#241214</color>
+    <color name="status_error_stroke">#522328</color>
+    <color name="status_error_fg">#FCA5A5</color>
+    <color name="status_error_dot">#F87171</color>
+
+    <color name="status_neutral_bg">#141417</color>
+    <color name="status_neutral_stroke">#26262B</color>
+    <color name="status_neutral_fg">#D4D4D8</color>
+    <color name="status_neutral_dot">#A1A1AA</color>
+</resources>

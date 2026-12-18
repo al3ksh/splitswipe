@@ -1,0 +1,2 @@
+-keep class com.splitswipe.app.SplitSwipeUserService { *; }
+-keep class com.splitswipe.app.ISplitSwipeService** { *; }

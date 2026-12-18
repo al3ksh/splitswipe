@@ -1,0 +1,43 @@
+<resources>
+    <!-- Light monochrome palette -->
+    <color name="surface_bg">#F7F7F8</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_stroke">#E4E4E7</color>
+    <color name="text_primary">#09090B</color>
+    <color name="text_secondary">#71717A</color>
+
+    <color name="accent_primary">#18181B</color>
+    <color name="accent_on_primary">#FFFFFF</color>
+    <color name="accent_tonal">#E4E4E7</color>
+    <color name="accent_on_tonal">#18181B</color>
+    <color name="slider_track_inactive">#E4E4E7</color>
+    <color name="switch_track_off">#D4D4D8</color>
+    <color name="switch_thumb_off">#FFFFFF</color>
+
+    <color name="status_running_bg">#ECFDF5</color>
+    <color name="status_running_stroke">#A7F3D0</color>
+    <color name="status_running_fg">#047857</color>
+    <color name="status_running_dot">#10B981</color>
+
+    <color name="status_stopped_bg">#FFFFFF</color>
+    <color name="status_stopped_stroke">#E4E4E7</color>
+    <color name="status_stopped_fg">#27272A</color>
+    <color name="status_stopped_dot">#A1A1AA</color>
+
+    <color name="status_warn_bg">#FFFBEB</color>
+    <color name="status_warn_stroke">#FDE68A</color>
+    <color name="status_warn_fg">#B45309</color>
+    <color name="status_warn_dot">#F59E0B</color>
+
+    <color name="status_error_bg">#FEF2F2</color>
+    <color name="status_error_stroke">#FECACA</color>
+    <color name="status_error_fg">#B91C1C</color>
+    <color name="status_error_dot">#EF4444</color>
+
+    <color name="status_neutral_bg">#F4F4F5</color>
+    <color name="status_neutral_stroke">#E4E4E7</color>
+    <color name="status_neutral_fg">#3F3F46</color>
+    <color name="status_neutral_dot">#71717A</color>
+
+    <color name="launcher_bg">#121212</color>
+</resources>
