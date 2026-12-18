@@ -1,17 +1,42 @@
 # SplitSwipe
 
-iPhone-style split swipe for the Samsung One UI home screen:
+**Two gestures in one swipe on your Samsung home screen.** Swipe down near the top to pull down notifications, swipe down near the bottom to open Finder, just like on an iPhone. No root needed.
+
+<p align="center">
+  <img src="docs/how-it-works.svg" height="400" alt="How SplitSwipe works: swipe down in the top 70% opens notifications, in the bottom 30% opens Finder">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/app.png" height="400" alt="SplitSwipe app: status, Start/Stop, gesture zone slider, auto start">
+</p>
+
+## What it does
+
+On One UI, swiping down on the home screen can open **either** the notification panel **or** Finder (search), never both. SplitSwipe splits the screen into two zones:
 
 | Where your downward swipe starts | What opens |
 |---|---|
 | top **70%** of the screen | notification panel |
-| bottom **30%** of the screen | Finder (native, via Good Lock → Home Up) |
+| bottom **30%** of the screen | Finder |
 
-The split (70/30 by default) is adjustable with a slider in the app. **No root required.**
+Your thumb naturally lands low on a big phone, so search is always one short swipe away, while notifications stay where you expect them.
 
-<p align="center"><img src="docs/how-it-works.svg" width="560" alt="How SplitSwipe works: swipe down in the top 70% opens notifications, in the bottom 30% opens Finder"></p>
+## Features
 
-<p align="center"><img src="docs/app.png" width="280" alt="SplitSwipe app: status, Start/Stop, gesture zone slider, auto start"></p>
+- **Split swipe-down** on the home screen: notifications on top, Finder at the bottom.
+- **Adjustable split**: drag a slider in the app (70/30 by default).
+- **Quick Settings tile** to turn it on or off in one tap.
+- **Auto start**: comes back by itself after Shizuku restarts or the phone reboots.
+- **Native feel**: Finder opens through the launcher itself, and the top swipe never flashes Finder first.
+- **Lightweight**: practically zero CPU while idle, no background service, no wakelocks.
+- **No root**: runs through [Shizuku](https://shizuku.rikka.app/).
+
+## Quick start
+
+1. Install [Shizuku](https://shizuku.rikka.app/) and Good Lock → Home Up, and turn on **Finder access** in Home Up.
+2. Build and install this app (see [Setup](#setup-step-by-step)).
+3. Start Shizuku, open SplitSwipe, grant permission and tap **Start**.
+4. Turn on **Auto start** and add the **SplitSwipe** tile to Quick Settings.
+
+> Tested on a Galaxy S26 Ultra with One UI 9.5. Other Samsung models may need a small tweak, see [Limitations](#limitations-and-known-issues).
 
 ---
 
