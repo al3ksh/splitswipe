@@ -9,6 +9,8 @@ iPhone-style split swipe for the Samsung One UI home screen:
 
 The split (70/30 by default) is adjustable with a slider in the app. **No root required.**
 
+<p align="center"><img src="docs/how-it-works.svg" width="560" alt="How SplitSwipe works: swipe down in the top 70% opens notifications, in the bottom 30% opens Finder"></p>
+
 ---
 
 ## Contents
