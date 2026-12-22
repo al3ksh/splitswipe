@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SplitSwipe</string>
+    <string name="service_desc">Watches touches while the home screen app is in front: a swipe down from the top part of the home screen opens notifications, everything else is passed on to the launcher. Nothing is stored or sent.</string>
+</resources>
